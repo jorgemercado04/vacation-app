@@ -6,7 +6,7 @@ public class VacationBalance {
     private Integer totalDays = 0;
     private Integer usedDays = 0;
     private Integer pendingDays = 0;
-    private Integer remainingDays = 0; // derived: always computed by recalculateRemaining(), never set directly
+    private Integer remainingDays = 0;
     private Integer carriedOverDays = 0;
     private String notes; //Optional
     private User owner;

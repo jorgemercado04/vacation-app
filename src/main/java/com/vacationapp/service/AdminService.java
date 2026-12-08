@@ -22,7 +22,7 @@ public class AdminService {
 
 
         User newUser = new User(fullName, email, employeeId, hireDate, phone);
-        department.addMember(newUser); // addMember also calls newUser.setDepartment(department)
+        department.addMember(newUser);
         AuditLog auditLog = new AuditLog(AuditActionType.CREATE_USER, "Added a new User: " + employeeId, admin);
         auditLogs.add(auditLog);
         return newUser;

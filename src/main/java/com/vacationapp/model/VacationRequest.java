@@ -20,8 +20,6 @@ public class VacationRequest {
 
     public VacationRequest(){}
 
-    // Creates a NEW request. daysRequested is calculated from the dates (working days),
-    // never passed in by the caller. The DAO uses the empty constructor + setters to load existing ones.
     public VacationRequest(LocalDate startDate, LocalDate endDate, String reason, User employee){
         validateDates(startDate, endDate);
         int workingDays = WorkingDays.between(startDate, endDate);
@@ -38,8 +36,6 @@ public class VacationRequest {
         this.createdAt = LocalDateTime.now();
     }
 
-    // Rules that only depend on the request itself. Rules that need other data
-    // (overlaps, enough days left, who may approve) belong in the service layer.
     private static void validateDates(LocalDate startDate, LocalDate endDate){
         if (startDate == null || endDate == null){
             throw new IllegalArgumentException("Start and end date are required");

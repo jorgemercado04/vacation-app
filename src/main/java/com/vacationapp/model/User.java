@@ -79,7 +79,6 @@ public class User {
         request.setStatus(RequestStatus.CANCELLED);
     }
 
-    // passwordHash is left out on purpose so it never ends up in logs or console output
     public String toString() {
         return "User{id=" + id + ", employeeId='" + employeeId + "', fullName='" + fullName +   "', email='" + email + "', active=" + isActive + "}";
     }

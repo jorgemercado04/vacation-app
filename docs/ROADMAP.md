@@ -13,28 +13,28 @@ Tables follow the domain model: `ranks`, `departments`, `users`, `vacation_balan
 - [x] Maven folder structure, `com.vacationapp` packages
 - [x] Bug fixes and schema-related model changes
 - [x] Move the project out of OneDrive to `C:\dev\vacation-app`
-- [ ] `git init`, `.gitignore`, first commit
-- [ ] Create GitHub repository and push
-- [ ] Fill in `pom.xml`: Java 21, `sqlite-jdbc`, JUnit 5
-- [ ] `mvn compile` works and VS Code recognises the Maven project
+- [x] `git init`, `.gitignore`, first commit
+- [x] Create GitHub repository and push
+- [x] Fill in `pom.xml`: Java 21, `sqlite-jdbc`, JUnit 5
+- [x] `mvn compile` works and VS Code recognises the Maven project
 
 ### M1 · Schema ← current
 - [x] Decision: surrogate `id` keys (`INTEGER PRIMARY KEY`) + `UNIQUE` on natural keys
-- [ ] Decision: who approves (any approver in the department vs. `departments.manager_id`)
-- [ ] Decision: balances, store `used_days`/`pending_days` or derive them from requests
-- [ ] Decision: count calendar days or working days
-- [ ] `schema.sql`: `ranks`, `departments`, `users`, `vacation_balances`, `vacation_requests`, `audit_logs`
-- [ ] Constraints: `NOT NULL`, `UNIQUE`, foreign keys, `CHECK` on status and end ≥ start, `ON DELETE` behaviour
-- [ ] Indexes on foreign keys and on (employee, dates) for the overlap check
-- [ ] `seed.sql`: ranks, 1–2 departments, 1 admin, 1 manager, 2 employees, their balances
+- [x] Decision: who approves (any approver in the department vs. `departments.manager_id`)
+- [x] Decision: balances, store `used_days`/`pending_days` or derive them from requests
+- [x] Decision: count calendar days or working days
+- [x] `schema.sql`: `ranks`, `departments`, `users`, `vacation_balances`, `vacation_requests`, `audit_logs`
+- [x] Constraints: `NOT NULL`, `UNIQUE`, foreign keys, `CHECK` on status and end ≥ start, `ON DELETE` behaviour
+- [x] Indexes on foreign keys and on (employee, dates) for the overlap check
+- [x] `seed.sql`: ranks, 1–2 departments, 1 admin, 1 manager, 2 employees, their balances
 - [ ] Permissions table written up in the README
 
-### M2 · Database infrastructure
+### M2 · Database infrastructure (JDBC)
 - [ ] `ConnectionFactory`: DB path configurable via environment variable, `PRAGMA foreign_keys = ON` on every connection
 - [ ] `DatabaseInitializer`: create `data/`, run `schema.sql`, enable WAL, seed only if the DB is empty
 - [ ] Smoke test: start the app, `vacation.db` exists and has data
 
-### M3 · DAOs (interface + SQLite implementation each)
+### M3 · DAOs (interface + SQLite implementation each) (JDBC)
 - [ ] `RankDao`, `DepartmentDao`
 - [ ] `UserDao`: find by id / employeeId / email, by department; insert; update
 - [ ] `VacationBalanceDao`: find by (user, year); update

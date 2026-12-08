@@ -1,17 +1,13 @@
-# Build output
 target/
 
-# IDE settings
 .idea/
 .vscode/
 *.iml
 
-# Database: never commit it (WAL mode also creates -wal and -shm files)
 data/
 *.db
 *.db-wal
 *.db-shm
 
-# Misc
 *.zip
 Thumbs.db

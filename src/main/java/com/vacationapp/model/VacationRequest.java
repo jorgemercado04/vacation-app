@@ -3,6 +3,8 @@ package com.vacationapp.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.vacationapp.util.WorkingDays;
+
 public class VacationRequest {
     private Long id;
     private LocalDate startDate;
@@ -18,14 +20,36 @@ public class VacationRequest {
 
     public VacationRequest(){}
 
-    public VacationRequest(LocalDate startDate, LocalDate endDate, Integer daysRequested, String reason, User employee){
+    // Creates a NEW request. daysRequested is calculated from the dates (working days),
+    // never passed in by the caller. The DAO uses the empty constructor + setters to load existing ones.
+    public VacationRequest(LocalDate startDate, LocalDate endDate, String reason, User employee){
+        validateDates(startDate, endDate);
+        int workingDays = WorkingDays.between(startDate, endDate);
+        if (workingDays == 0){
+            throw new IllegalArgumentException("Request from " + startDate + " to " + endDate + " contains no working days");
+        }
+
         this.startDate = startDate;
         this.endDate = endDate;
         this.reason = reason;
-        this.daysRequested = daysRequested;
+        this.daysRequested = workingDays;
         this.status = RequestStatus.PENDING;
         this.employee = employee;
         this.createdAt = LocalDateTime.now();
+    }
+
+    // Rules that only depend on the request itself. Rules that need other data
+    // (overlaps, enough days left, who may approve) belong in the service layer.
+    private static void validateDates(LocalDate startDate, LocalDate endDate){
+        if (startDate == null || endDate == null){
+            throw new IllegalArgumentException("Start and end date are required");
+        }
+        if (endDate.isBefore(startDate)){
+            throw new IllegalArgumentException("End date " + endDate + " is before start date " + startDate);
+        }
+        if (startDate.getYear() != endDate.getYear()){
+            throw new IllegalArgumentException("A request must start and end in the same year; split it into two requests");
+        }
     }
 
     public Long getId(){return id;}

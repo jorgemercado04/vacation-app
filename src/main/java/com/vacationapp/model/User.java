@@ -63,8 +63,8 @@ public class User {
     //Methods:
 
 
-    public VacationRequest makeRequest(LocalDate startDate, LocalDate endDate, int daysRequested, String reason){
-        VacationRequest request = new VacationRequest(startDate,endDate,daysRequested,reason,this);
+    public VacationRequest makeRequest(LocalDate startDate, LocalDate endDate, String reason){
+        VacationRequest request = new VacationRequest(startDate,endDate,reason,this);
         requests.add(request);
         return request;
     }

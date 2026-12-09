@@ -30,8 +30,8 @@ Tables follow the domain model: `ranks`, `departments`, `users`, `vacation_balan
 - [ ] Permissions table written up in the README
 
 ### M2 · Database infrastructure (JDBC)
-- [ ] `ConnectionFactory`: DB path configurable via environment variable, `PRAGMA foreign_keys = ON` on every connection
-- [ ] `DatabaseInitializer`: create `data/`, run `schema.sql`, enable WAL, seed only if the DB is empty
+- [x] `ConnectionFactory`: DB path configurable via environment variable, `PRAGMA foreign_keys = ON` on every connection
+- [x] `DatabaseInitializer`: create `data/`, run `schema.sql`, enable WAL, seed only if the DB is empty
 - [ ] Smoke test: start the app, `vacation.db` exists and has data
 
 ### M3 · DAOs (interface + SQLite implementation each) (JDBC)

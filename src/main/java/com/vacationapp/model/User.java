@@ -73,14 +73,26 @@ public class User {
         if (!requests.contains(request)){
             throw new IllegalArgumentException ("Request does not belong to user");
         }
-        if (request.getStatus() != RequestStatus.PENDING){
-            throw new IllegalStateException("Only PENDING request can be cancelled");
-        }
-        request.setStatus(RequestStatus.CANCELLED);
+        request.cancel();
     }
 
     public String toString() {
         return "User{id=" + id + ", employeeId='" + employeeId + "', fullName='" + fullName +   "', email='" + email + "', active=" + isActive + "}";
     }
 
+    @Override
+    public boolean equals(Object other){
+        if (this == other){
+            return true;
+        }
+        if (!(other instanceof User user)){
+            return false;
+        }
+        return id != null && id.equals(user.id);
+    }
+
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

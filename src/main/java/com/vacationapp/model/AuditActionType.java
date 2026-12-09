@@ -6,5 +6,6 @@ public enum AuditActionType {
     ASSIGN_RANK,
     APPROVE_REQUEST,
     REJECT_REQUEST,
-    CANCEL_REQUEST
+    CANCEL_REQUEST,
+    SET_BALANCE
 }

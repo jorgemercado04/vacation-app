@@ -41,4 +41,19 @@ public class Department {
         return "Department{id=" + id + ", name = '" + depName + "', members=" + members.size() + "}";
     }
 
+    @Override
+    public boolean equals(Object other){
+        if (this == other){
+            return true;
+        }
+        if (!(other instanceof Department department)){
+            return false;
+        }
+        return id != null && id.equals(department.id);
+    }
+
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

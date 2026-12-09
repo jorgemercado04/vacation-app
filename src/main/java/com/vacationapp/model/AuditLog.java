@@ -32,4 +32,20 @@ public class AuditLog {
     public String toString() {
         return "AuditLog{id=" + id + ", actionType='" + actionType + "', timestamp=" + timestamp + ", description='" + description + "'}";
     }
+
+    @Override
+    public boolean equals(Object other){
+        if (this == other){
+            return true;
+        }
+        if (!(other instanceof AuditLog log)){
+            return false;
+        }
+        return id != null && id.equals(log.id);
+    }
+
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

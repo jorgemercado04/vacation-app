@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS vacation_requests (
 CREATE TABLE IF NOT EXISTS audit_logs (
     id INTEGER PRIMARY KEY,
     action_type TEXT NOT NULL CHECK(action_type IN ( 'CREATE_USER','DEACTIVATE_USER','ASSIGN_RANK',
-                                        'APPROVE_REQUEST','REJECT_REQUEST','CANCEL_REQUEST')),
+                                        'APPROVE_REQUEST','REJECT_REQUEST','CANCEL_REQUEST','SET_BALANCE')),
     performed_at TEXT NOT NULL,
     description TEXT,
     performed_by INTEGER NOT NULL,

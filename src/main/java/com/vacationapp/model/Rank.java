@@ -35,4 +35,19 @@ public class Rank {
     public boolean getCanApprove (){return canApprove;}
     public void setCanApprove (boolean canApprove){this.canApprove = canApprove;}
 
+    @Override
+    public boolean equals(Object other){
+        if (this == other){
+            return true;
+        }
+        if (!(other instanceof Rank rank)){
+            return false;
+        }
+        return id != null && id.equals(rank.id);
+    }
+
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

@@ -81,29 +81,45 @@ public class VacationRequest {
     //methods:
 
     public void approve(User approver){
-        if (status != RequestStatus.PENDING){
-            throw new IllegalStateException("Only PENDING requests can be approved or rejected" + " Current status: " + status);
-        }
-        if (approver == null || approver.getRank() == null || approver.getRank().getCanApprove() != true){
-            throw new IllegalArgumentException("Approver does not have the required rank to approve requests");
-        }
+        ensurePending("approved");
         this.reviewedBy = approver;
         this.status = RequestStatus.APPROVED;
     }
 
     public void reject (User approver){
-        if (status != RequestStatus.PENDING){
-            throw new IllegalStateException("Only PENDING requests can be approved or rejected" + " Current status: " + status);
-        }
-        if (approver == null || approver.getRank() == null || approver.getRank().getCanApprove() != true){
-            throw new IllegalArgumentException("Approver does not have the required rank to approve requests");
-        }
+        ensurePending("rejected");
         this.reviewedBy = approver;
         this.status = RequestStatus.REJECTED;
+    }
+
+    public void cancel(){
+        ensurePending("cancelled");
+        this.status = RequestStatus.CANCELLED;
+    }
+
+    private void ensurePending(String action){
+        if (status != RequestStatus.PENDING){
+            throw new IllegalStateException("Only PENDING requests can be " + action + ". Current status: " + status);
+        }
     }
 
     public String toString() {
         return "VacationRequest{id=" + id + ", employee='" + (employee != null ? employee.getName() : "N/A") + "', start=" + startDate + ", end=" + endDate + ", days=" + daysRequested + ", status='" + status + "'}";
     }
 
+    @Override
+    public boolean equals(Object other){
+        if (this == other){
+            return true;
+        }
+        if (!(other instanceof VacationRequest request)){
+            return false;
+        }
+        return id != null && id.equals(request.id);
+    }
+
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

@@ -140,6 +140,14 @@ public class VacationService {
         return transactions.call(connection -> findBalance(connection, findUser(connection, employeeId), year));
     }
 
+    public User getActiveUser(String employeeId){
+        return transactions.call(connection -> findActiveUser(connection, employeeId));
+    }
+
+    public List<Department> listDepartments(){
+        return transactions.call(connection -> departmentDao.findAll(connection));
+    }
+
     private User findUser(Connection connection, String employeeId) throws SQLException{
         return userDao.findByEmployeeId(connection, employeeId)
             .orElseThrow(() -> new IllegalArgumentException("No user found with ID: " + employeeId));

@@ -142,6 +142,20 @@ public class AdminService {
         });
     }
 
+    public List<User> listUsers(String adminId){
+        return transactions.call(connection -> {
+            ensureCanManage(findUserById(connection, adminId));
+            return userDao.findAll(connection);
+        });
+    }
+
+    public List<Rank> listRanks(String adminId){
+        return transactions.call(connection -> {
+            ensureCanManage(findUserById(connection, adminId));
+            return rankDao.findAll(connection);
+        });
+    }
+
     private void ensureCanManage(User admin){
         if (admin == null || !admin.getIsActive() || admin.getRank() == null || !admin.getRank().canManageUsers()){
             throw new IllegalArgumentException("User does not have the required rank to manage users");

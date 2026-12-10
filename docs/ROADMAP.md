@@ -32,15 +32,15 @@ Tables follow the domain model: `ranks`, `departments`, `users`, `vacation_balan
 ### M2 · Database infrastructure (JDBC)
 - [x] `ConnectionFactory`: DB path configurable via environment variable, `PRAGMA foreign_keys = ON` on every connection
 - [x] `DatabaseInitializer`: create `data/`, run `schema.sql`, enable WAL, seed only if the DB is empty
-- [ ] Smoke test: start the app, `vacation.db` exists and has data
+- [x] Smoke test: start the app, `vacation.db` exists and has data
 
 ### M3 · DAOs (interface + SQLite implementation each) (JDBC)
-- [ ] `RankDao`, `DepartmentDao`
-- [ ] `UserDao`: find by id / employeeId / email, by department; insert; update
-- [ ] `VacationBalanceDao`: find by (user, year); update
-- [ ] `VacationRequestDao`: find by employee / department / status; find overlapping; insert; update status
-- [ ] `AuditLogDao`: insert; find all
-- [ ] Mapping helpers: `ResultSet` → object, `LocalDate` / `LocalDateTime` / enum ↔ text, generated ids
+- [x ] `RankDao`, `DepartmentDao`
+- [ x] `UserDao`: find by id / employeeId / email, by department; insert; update
+- [ x] `VacationBalanceDao`: find by (user, year); update
+- [ x] `VacationRequestDao`: find by employee / department / status; find overlapping; insert; update status
+- [ x] `AuditLogDao`: insert; find all
+- [ x] Mapping helpers: `ResultSet` → object, `LocalDate` / `LocalDateTime` / enum ↔ text, generated ids
 
 ### M4 · Services
 - [ ] Refactor `AdminService` to use DAOs instead of in-memory lists

@@ -1,161 +1,99 @@
 # Vacation Request App
 
-[![Build](https://github.com/jorgemercado04/vacation-app/actions/workflows/ci.yml/badge.svg)](https://github.com/jorgemercado04/vacation-app/actions/workflows/ci.yml)
+A Java console application for requesting and approving vacation days, using plain JDBC and a SQLite database.
 
-A console app for requesting and approving vacation days, built with **Java 21, Maven, plain JDBC and SQLite**. No frameworks: the database layer, transactions and business rules are written by hand to learn how they work underneath.
+## Overview
 
-Employees request days off, HR approves or rejects them, and every balance change goes through one database transaction together with its audit log entry.
+The Vacation Request App simulates how a company handles vacation requests. Employees check their balance and request days off, while HR reviews the requests and manages users.
+
+The project was built without frameworks so that the database layer, transactions and business rules are written by hand. Every change to a request, a balance and the audit log happens in a single database transaction, so the data never ends up half-updated.
 
 ## Features
 
-- Request vacation by date range. Only working days (Mon–Fri) are counted
-- Days are **reserved** when a request is created, **confirmed** on approval and **released** on reject or cancel
-- Overlapping requests and requests with more days than are left are rejected
-- HR approves or rejects requests from every department, but never their own
-- HR creates users, deactivates them, assigns ranks and sets yearly balances
-- Every admin and approval action is written to an audit log
-- Passwords are stored as PBKDF2 hashes (600,000 iterations, random salt)
+- Log in as any sample employee by their employee ID.
+- Check the vacation balance for any year.
+- Request vacation by date range. Only working days (Mon–Fri) are counted.
+- Cancel pending requests.
+- Approve or reject requests as HR.
+- Create users, deactivate them, assign ranks and set yearly balances as HR.
+- See every admin and approval action in an audit log.
 
-## Permissions
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Java 21 | Application logic |
+| JDBC | Communication between Java and SQLite |
+| SQLite | Storage of users, balances, requests and audit logs |
+| SQL | Schema, constraints and queries |
+| Maven | Dependency and project management |
+| JUnit | Testing |
+| GitHub Actions | Builds the project on every push |
+
+## Business Rules
+
+- Days are **reserved** when a request is created, **confirmed** when it is approved and **released** when it is rejected or cancelled.
+- A request can't overlap another pending or approved request.
+- A request can't use more days than are left in the balance.
+- A request can't span two years.
+- Nobody can approve their own request.
+- Inactive users can't log in, request or approve.
 
 | Action | EMPLOYEE | ADMIN_HR |
-|---|:---:|:---:|
+| --- | :---: | :---: |
 | See own balance and requests | ✅ | ✅ |
 | Create and cancel own requests | ✅ | ✅ |
 | See pending / all / department requests | | ✅ |
-| Approve or reject a request | | ✅ (not their own) |
-| Create and deactivate users | | ✅ (not themselves) |
-| Assign ranks | | ✅ (not their own) |
-| Set balances | | ✅ |
-| Read the audit log | | ✅ |
+| Approve or reject requests | | ✅ |
+| Create, deactivate users and assign ranks | | ✅ |
+| Set balances and read the audit log | | ✅ |
 
-Inactive users can't log in, request or approve.
+## Database
 
-## Architecture
+The database has six tables: `ranks`, `departments`, `users`, `vacation_balances`, `vacation_requests` and `audit_logs`.
 
-```mermaid
-flowchart TD
-    Main --> ConsoleApp
-    ConsoleApp --> VacationService
-    ConsoleApp --> AdminService
-    VacationService --> TransactionRunner
-    AdminService --> TransactionRunner
-    VacationService --> DAOs["DAO interfaces"]
-    AdminService --> DAOs
-    DAOs --> Sqlite["SQLite DAO classes (JDBC)"]
-    TransactionRunner --> ConnectionFactory
-    Sqlite --> DB[("vacation.db")]
-    ConnectionFactory --> DB
-```
+The schema in `schema.sql` uses SQLite `STRICT` tables, foreign keys, `UNIQUE` and `CHECK` constraints, for example a request's end date can't be before its start date. On the first run the app creates `data/vacation.db` and fills it with the sample data in `seed.sql`.
 
-- **Services** hold the business rules and own the transactions. `TransactionRunner` opens a connection, runs the work, then commits, or rolls back on any error.
-- **DAOs** take the `Connection` as a parameter, so several DAO calls share one transaction.
-- **Model** classes check their own state, for example a request can only be approved while it is `PENDING`.
-- The schema uses SQLite `STRICT` tables, foreign keys, `CHECK` constraints and WAL mode.
+Passwords are never stored as plain text. They are hashed with PBKDF2 and a random salt.
 
-The UML diagram is in [`docs/uml-diagram.pdf`](docs/uml-diagram.pdf).
+## Java Application
 
-```
-src/main/java/com/vacationapp/
-├── Main.java
-├── console/      ConsoleApp (menu)
-├── service/      VacationService, AdminService
-├── dao/          DAO interfaces
-│   └── sqlite/   JDBC implementations
-├── db/           ConnectionFactory, DatabaseInitializer, TransactionRunner
-├── model/        User, Rank, Department, VacationBalance, VacationRequest, AuditLog
-└── util/         WorkingDays, PasswordHasher
-src/main/resources/
-├── schema.sql
-└── seed.sql
-```
+The code is split into layers, each with its own package:
 
-## How to run
+- `model`: the entities, such as `User`, `VacationRequest` and `VacationBalance`.
+- `dao`: one interface per table, with its SQLite implementation in `dao/sqlite`. All SQL lives here.
+- `service`: `VacationService` and `AdminService` hold the business rules and permission checks.
+- `db`: `ConnectionFactory`, `DatabaseInitializer` and `TransactionRunner`, which commits the work or rolls it back if anything fails.
+- `console`: `ConsoleApp`, the menu the user interacts with.
 
-You need **Java 21** and **Maven 3.9+**.
+### Project Flow
 
-```bash
-git clone https://github.com/jorgemercado04/vacation-app.git
-cd vacation-app
-mvn compile exec:java
-```
+`Console menu` → `Services` → `DAOs` → `JDBC` → `SQLite`
 
-On the first run the app creates `data/vacation.db` and fills it with sample data. To start over, delete the database:
+## How to Run
 
-```bash
-rm data/vacation.db*
-```
+### Requirements
 
-To use another database file, set `VACATION_DB_PATH` before running.
+- Java 21
+- Maven
 
-### Sample users
+### Running the Application
 
-Log in with an employee ID:
+1. Clone or download the repository.
+2. Open a terminal in the project folder.
+3. Run `mvn compile exec:java`.
+4. Log in with one of the sample employee IDs below.
 
-| ID | Name | Rank | Department |
-|---|---|---|---|
-| E001 | Elena Poniatowska | ADMIN_HR | Human Resources |
-| E002 | Octavio Paz | ADMIN_HR | Human Resources |
-| E003 | Gabriel García Márquez | EMPLOYEE | Engineering |
-| E004 | Isabel Allende | EMPLOYEE | Sales |
-| E005 | Jorge Luis Borges | EMPLOYEE | Engineering |
-| E006 | Gabriela Mistral | EMPLOYEE | Marketing |
-| E007 | Juan Rulfo | EMPLOYEE | Sales (inactive) |
+To start over with the original sample data, delete the `data/vacation.db` files and run the app again.
 
-### Example session
+### Sample Users
 
-An employee asks for a week off, then HR approves it:
-
-```
-Employee ID (empty to exit): E004
-Hello Isabel Allende (EMPLOYEE, Sales)
-
---- My vacations ---
- 1. My balance
- 2. My requests
- 3. New request
- 4. Cancel a request
- 0. Switch user
-Option: 3
-Start date (YYYY-MM-DD): 2026-12-14
-End date (YYYY-MM-DD): 2026-12-18
-Reason (optional): Trip to Valparaiso
-Request 7 created: 5 working days, status PENDING
-
-Balance 2026 for Isabel Allende
-  Annual days:  12
-  Carried over: 0
-  Used:         0
-  Pending:      5
-  Remaining:    7
-
-Option: 0
-
-Employee ID (empty to exit): E001
-Hello Elena Poniatowska (ADMIN_HR, Human Resources)
-...
-Option: 6
-
-ID   Employee                 Start       End         Days  Status     Reviewed by
-5    Gabriela Mistral         2026-12-21  2026-12-24  4     PENDING    -
-6    Octavio Paz              2026-12-28  2026-12-31  4     PENDING    -
-7    Isabel Allende           2026-12-14  2026-12-18  5     PENDING    -
-Request ID to approve: 7
-Comment (optional): Enjoy
-Request 7 approved.
-```
-
-## Tests
-
-```bash
-mvn test
-```
-
-Tests use JUnit 6 and a fresh temporary database for each test. They run on every push with GitHub Actions (see the badge at the top).
-
-## Roadmap
-
-- **Phase 1:** console prototype (this version, `v0.1`)
-- **Phase 2:** REST API and a web GUI
-
-Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+| ID | Name | Rank |
+| --- | --- | --- |
+| E001 | Elena Poniatowska | ADMIN_HR |
+| E002 | Octavio Paz | ADMIN_HR |
+| E003 | Gabriel García Márquez | EMPLOYEE |
+| E004 | Isabel Allende | EMPLOYEE |
+| E005 | Jorge Luis Borges | EMPLOYEE |
+| E006 | Gabriela Mistral | EMPLOYEE |
+| E007 | Juan Rulfo | EMPLOYEE (inactive) |
